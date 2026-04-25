@@ -1,320 +1,108 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>Bytebeat Board</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Website creations</title>
 
-  <style>
-    body {
-      margin: 0;
-      background: #050505;
-      color: #00ffcc;
-      font-family: monospace;
-      overflow: hidden;
-    }
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  }
 
-    #topbar {
-      position: fixed;
-      top: 0;
-      width: 100%;
-      background: #0d0d0d;
-      padding: 6px;
-      border-bottom: 1px solid #00ffcc33;
-      display: flex;
-      gap: 6px;
-      z-index: 10;
-    }
+  body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    color: white;
+    background: linear-gradient(-45deg, #0f0c29, #302b63, #24243e, #000000);
+    background-size: 400% 400%;
+    animation: gradientMove 12s ease infinite;
+  }
 
-    button, select, textarea {
-      background: black;
-      color: #0ff;
-      border: 1px solid #0ff;
-      padding: 5px;
-      font-family: monospace;
-    }
+  @keyframes gradientMove {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
 
-    #layout {
-      display: flex;
-      margin-top: 45px;
-      height: calc(100vh - 45px);
-    }
+  .container {
+    text-align: center;
+    padding: 45px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 0 50px rgba(0,0,0,0.6);
+  }
 
-    #board {
-      width: 25%;
-      border-right: 1px solid #00ffcc33;
-      padding: 10px;
-      overflow-y: auto;
-    }
+  h1 {
+    font-size: 2.4rem;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+  }
 
-    .post {
-      border: 1px solid #00ffcc33;
-      margin-bottom: 6px;
-      padding: 6px;
-      background: #0a0a0a;
-    }
+  p {
+    opacity: 0.75;
+    margin-bottom: 25px;
+    font-size: 1rem;
+  }
 
-    #right {
-      width: 75%;
-      display: flex;
-      flex-direction: column;
-    }
+  .buttons {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
 
-    canvas {
-      background: black;
-      border-bottom: 1px solid #00ffcc33;
-    }
+  button {
+    padding: 14px 30px;
+    font-size: 1rem;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.25s ease;
+    font-weight: 600;
+    color: white;
+  }
 
-    #editor {
-      display: none;
-      height: 120px;
-      background: black;
-      color: #0ff;
-      border: none;
-      padding: 6px;
-      outline: none;
-    }
+  .bytebeat {
+    background: linear-gradient(135deg, #ff416c, #ff4b2b);
+  }
 
-    #console {
-      flex: 1;
-      padding: 8px;
-      font-size: 12px;
-      background: #0a0a0a;
-      overflow: hidden;
-    }
-  </style>
+  .matrix {
+    background: linear-gradient(135deg, #00c853, #00e676);
+  }
+
+  button:hover {
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+  }
+
+  button:active {
+    transform: scale(0.98);
+  }
+</style>
 </head>
 
 <body>
+  <div class="container">
+    <h1>Website creations</h1>
+    <p>Pick an website to be redirected to.</p>
 
-<div id="topbar">
+    <div class="buttons">
+      <button class="bytebeat" onclick="location.href='https://website-maker-i-make-web.github.io/bytebeat/'">
+        Bytebeat
+      </button>
 
-  <select id="mode" onchange="modeChange()">
-    <option value="classic">Classic</option>
-    <option value="xor">XOR</option>
-    <option value="bitshift">Bitshift</option>
-    <option value="modulo">Modulo</option>
-    <option value="sierpinski">Sierpinski</option>
-
-    <option value="industrial">Industrial</option>
-    <option value="glitch">Glitch</option>
-    <option value="rhythm">Rhythm</option>
-    <option value="hypno">Hypno</option>
-    <option value="alien">Alien</option>
-
-    <option value="editor">Bytebeat Editor</option>
-  </select>
-
-  <button onclick="toggle()">Start / Stop</button>
-
-</div>
-
-<div id="layout">
-
-  <div id="board">
-    <div class="post">Anonymous: bytebeat system online</div>
-    <div class="post">Anonymous: sounds like broken CPU 💀</div>
-    <div class="post">Anonymous: post formulas</div>
+      <button class="matrix" onclick="location.href='https://website-maker-i-make-web.github.io/matrix/'">
+        Matrix
+      </button>
+    </div>
   </div>
-
-  <div id="right">
-
-    <canvas id="scope"></canvas>
-
-    <!-- ✅ FIXED: editor ALWAYS EXISTS -->
-    <textarea id="editor">// custom bytebeat
-// example:
-(t * (t >> 5 | t >> 8)) & 255</textarea>
-
-    <div id="console"></div>
-
-  </div>
-
-</div>
-
-<script>
-
-let ac = null;
-let node = null;
-let running = false;
-
-let t = 0;
-let buffer = [];
-
-const canvas = document.getElementById("scope");
-const ctx = canvas.getContext("2d");
-const log = document.getElementById("console");
-const editor = document.getElementById("editor");
-
-canvas.width = window.innerWidth * 0.75;
-canvas.height = 300;
-
-/* 🔊 BYTEBEAT ENGINE */
-function bytebeat(t) {
-  const m = document.getElementById("mode").value;
-  let v = 0;
-
-  try {
-    switch(m) {
-
-      case "classic":
-        v = t * ((t >> 10) & 42 & t >> 10);
-        break;
-
-      case "xor":
-        v = (t ^ (t >> 5) ^ (t >> 8));
-        break;
-
-      case "bitshift":
-        v = (t >> 6 | t | t >> (t >> 16));
-        break;
-
-      case "modulo":
-        v = (t * 5) % ((t >> 7) | 1);
-        break;
-
-      case "sierpinski":
-        v = (t & (t >> 8)) * (t >> 5);
-        break;
-
-      case "industrial":
-        v = (t * 13) & (t >> 4 | t >> 6);
-        break;
-
-      case "glitch":
-        v = ((t >> 2) * (t ^ (t >> 8)));
-        break;
-
-      case "rhythm":
-        v = ((t * (t >> 11 & t >> 8)) ^ t);
-        break;
-
-      case "hypno":
-        v = ((t >> 5) | (t >> 7)) * t;
-        break;
-
-      case "alien":
-        v = ((t * 3) ^ (t >> 6) ^ (t >> 10));
-        break;
-
-      /* 🧠 SAFE EDITOR MODE */
-      case "editor":
-        let code = editor.value;
-
-        v = Function("t", `
-          let r = (${code});
-          if (!isFinite(r)) return 0;
-          return r;
-        `)(t);
-
-        break;
-    }
-
-    if (!isFinite(v)) v = 0;
-
-    return (v | 0) & 255;
-
-  } catch {
-    return 0;
-  }
-}
-
-/* 🔊 START */
-function start() {
-  if (running) return;
-
-  ac = new (window.AudioContext || window.webkitAudioContext)();
-
-  node = ac.createScriptProcessor(1024, 1, 1);
-
-  node.onaudioprocess = (e) => {
-    let out = e.outputBuffer.getChannelData(0);
-
-    for (let i = 0; i < out.length; i++) {
-
-      let v = bytebeat(t);
-
-      buffer.push(v);
-      if (buffer.length > canvas.width) buffer.shift();
-
-      out[i] = (v / 128) - 1;
-
-      if (t % 200 === 0) {
-        log.innerText =
-          `mode: ${document.getElementById("mode").value}\n` +
-          `t: ${t}\nval: ${v}`;
-      }
-
-      t++;
-    }
-  };
-
-  ac.resume();
-
-  node.connect(ac.destination);
-  running = true;
-
-  draw();
-}
-
-/* 🛑 STOP */
-function stop() {
-  if (!running) return;
-
-  node.disconnect();
-  ac.close();
-
-  node = null;
-  ac = null;
-  running = false;
-}
-
-/* TOGGLE */
-function toggle() {
-  if (!running) start();
-  else stop();
-}
-
-/* MODE CHANGE */
-function modeChange() {
-  buffer = [];
-
-  const m = document.getElementById("mode").value;
-
-  if (m === "editor") {
-    editor.style.display = "block";
-  } else {
-    editor.style.display = "none";
-  }
-}
-
-/* 📊 WAVEFORM */
-function draw() {
-  if (!running) return;
-
-  ctx.fillStyle = "#000";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-  ctx.strokeStyle = "#00ffcc";
-  ctx.beginPath();
-
-  for (let i = 0; i < buffer.length; i++) {
-    let x = i;
-    let y = canvas.height / 2 - buffer[i];
-
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-
-  ctx.stroke();
-
-  requestAnimationFrame(draw);
-}
-
-window.onresize = () => {
-  canvas.width = window.innerWidth * 0.75;
-  canvas.height = 300;
-};
-
-</script>
-
 </body>
 </html>
